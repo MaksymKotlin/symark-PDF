@@ -4,7 +4,6 @@ using Avalonia.Markup.Xaml;
 using SymarkPdf.Services;
 using SymarkPdf.ViewModels;
 using SymarkPdf.Views;
-using SymarkPdf.Services;
 
 namespace SymarkPdf;
 
@@ -19,10 +18,9 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(new FakeFileDialogService())
-            };
+            var window = new MainWindow();
+            window.DataContext = new MainViewModel(new FileDialogService(window));
+            desktop.MainWindow = window;
         }
 
         base.OnFrameworkInitializationCompleted();
