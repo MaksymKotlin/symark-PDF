@@ -25,6 +25,6 @@ public class FileDialogService : IFileDialogService
             return null;
         }
 
-        return files[0].Name;
+        return files[0].TryGetLocalPath();
     }
 }

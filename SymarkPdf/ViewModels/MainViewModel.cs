@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,10 +21,10 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task OpenFileAsync()
     {
-        string? file = await _fileDialog.PickPdfAsync();
-        if (file != null)
+        string? path = await _fileDialog.PickPdfAsync();
+        if (path != null)
         {
-            CurrentFileName = file;
+            CurrentFileName = Path.GetFileName(path);
         }
     }
 }
