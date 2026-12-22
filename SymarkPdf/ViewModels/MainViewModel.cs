@@ -1,20 +1,29 @@
+using System.ComponentModel;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SymarkPdf.Services;
 
 namespace SymarkPdf.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    public MainViewModel()
+    [ObservableProperty] public partial string CurrentFileName { get; set; }
+    private readonly IFileDialogService _fileDialog;
+
+    public MainViewModel(IFileDialogService fileDialog)
     {
+        _fileDialog = fileDialog;
         CurrentFileName = "No file opened";
     }
 
-    [ObservableProperty] public partial string CurrentFileName { get; set; }
-
     [RelayCommand]
-    private void OpenFile()
+    private async Task OpenFileAsync()
     {
-        CurrentFileName = "test.pdf";
+        string? file = await _fileDialog.PickPdfAsync();
+        if (file != null)
+        {
+            CurrentFileName = file;
+        }
     }
 }
