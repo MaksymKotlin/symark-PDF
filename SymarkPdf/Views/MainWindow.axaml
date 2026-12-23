@@ -15,6 +15,14 @@
             <TextBlock Text="{Binding CurrentFileName}" />
             <TextBlock Text="{Binding PageCount, StringFormat='Pages: {0}'}" />
         </StackPanel>
-        <Image Source="{Binding CurrentPage}" />
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Pages}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Image Source="{Binding}" Margin="0,0,0,12" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
     </DockPanel>
 </Window>
