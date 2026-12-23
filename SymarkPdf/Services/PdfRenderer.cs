@@ -9,11 +9,24 @@ public class PdfRenderer : IPdfRenderer
 {
     public async Task<Bitmap> RenderPageAsync(string path, int pageIndex)
     {
-        using var pdf = File.OpenRead(path);
-        using var image = new MemoryStream();
-        PDFtoImage.Conversion.SavePng(imageStream: image, pdfStream: pdf, page: pageIndex);
-        image.Position = 0;
+        return await Task.Run(() =>
+        {
+            using var pdf = File.OpenRead(path);
+            using var image = new MemoryStream();
+            PDFtoImage.Conversion.SavePng(imageStream: image, pdfStream: pdf, page: pageIndex);
+            image.Position = 0;
 
-        return new Bitmap(image);
+            return new Bitmap(image);
+        });
+    }
+
+    public async Task<int> GetPageCountAsync(string path)
+    {
+        return await Task.Run(() =>
+        {
+            using var pdf = File.OpenRead(path); 
+
+            return PDFtoImage.Conversion.GetPageCount(pdf);
+        });
     }
 }

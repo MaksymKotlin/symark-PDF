@@ -12,6 +12,7 @@ public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial string CurrentFileName { get; set; }
     [ObservableProperty] public partial Bitmap? CurrentPage { get; set; }
+    [ObservableProperty] public partial int PageCount { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
 
@@ -29,7 +30,8 @@ public partial class MainViewModel : ViewModelBase
         if (path != null)
         {
             CurrentFileName = Path.GetFileName(path);
-            CurrentPage = await _pdfRenderer.RenderPageAsync(path, 4);
+            PageCount = await _pdfRenderer.GetPageCountAsync(path);
+            CurrentPage = await _pdfRenderer.RenderPageAsync(path, PageCount - 1);
         }
     }
 }
