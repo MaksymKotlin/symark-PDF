@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SymarkPdf.Services;
@@ -10,12 +11,15 @@ namespace SymarkPdf.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial string CurrentFileName { get; set; }
+    [ObservableProperty] public partial Bitmap? CurrentPage { get; set; }
+    private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
 
-    public MainViewModel(IFileDialogService fileDialog)
+    public MainViewModel(IFileDialogService fileDialog, IPdfRenderer pdfRenderer)
     {
         _fileDialog = fileDialog;
         CurrentFileName = "No file opened";
+        _pdfRenderer = pdfRenderer;
     }
 
     [RelayCommand]
@@ -25,6 +29,7 @@ public partial class MainViewModel : ViewModelBase
         if (path != null)
         {
             CurrentFileName = Path.GetFileName(path);
+            CurrentPage = await _pdfRenderer.RenderPageAsync(path, 4);
         }
     }
 }

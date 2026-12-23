@@ -7,11 +7,12 @@ namespace SymarkPdf.Services;
 public class FileDialogService : IFileDialogService
 {
     private readonly Window _window;
-        
+
     public FileDialogService(Window window)
     {
         _window = window;
     }
+
     public async Task<string?> PickPdfAsync()
     {
         var files = await _window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

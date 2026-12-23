@@ -19,7 +19,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow();
-            window.DataContext = new MainViewModel(new FileDialogService(window));
+            window.DataContext = new MainViewModel(new FileDialogService(window), new PdfRenderer());
             desktop.MainWindow = window;
         }
 
