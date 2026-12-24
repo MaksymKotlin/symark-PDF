@@ -1,4 +1,5 @@
 using System.IO;
+using System;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,14 +15,19 @@ public partial class MainViewModel : ViewModelBase
     
     public ObservableCollection<Bitmap> Pages { get; } = new();
     [ObservableProperty] public partial int PageCount { get; set; }
+    [ObservableProperty] public partial int ZoomIndex { get; set; }
+    [ObservableProperty] public partial double Zoom { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
+    private static readonly double[] ZoomLevels = { 0.2, 0.5, 0.75, 0.90, 1, 1.1, 1.25, 1.50, 1.75, 2, 2.25, 2.50, 2.75, 3, 3.5, 4, 4.5, 5};
 
     public MainViewModel(IFileDialogService fileDialog, IPdfRenderer pdfRenderer)
     {
         _fileDialog = fileDialog;
         CurrentFileName = "No file opened";
         _pdfRenderer = pdfRenderer;
+        ZoomIndex = 4;
+        Zoom = 1;
     }
 
     [RelayCommand]
@@ -39,5 +45,32 @@ public partial class MainViewModel : ViewModelBase
                 Pages.Add(page);
             }
         }
+    }
+    
+    [RelayCommand]
+    private void ZoomIn()
+    {
+        if (ZoomIndex < ZoomLevels.Length - 1)
+        {
+            ZoomIndex++;
+            Zoom = ZoomLevels[ZoomIndex];
+        }
+    }
+    
+    [RelayCommand]
+    private void ZoomOut()
+    {
+        if (ZoomIndex > 0)
+        {
+            ZoomIndex--;
+            Zoom = ZoomLevels[ZoomIndex];
+        }
+    }
+    
+    [RelayCommand]
+    private void ZoomDefault()
+    {
+        ZoomIndex = 4;
+        Zoom = ZoomLevels[ZoomIndex];
     }
 }

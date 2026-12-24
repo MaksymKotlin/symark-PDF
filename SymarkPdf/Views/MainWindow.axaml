@@ -14,6 +14,9 @@
             <Button Content="Open" Command="{Binding OpenFileCommand}" />
             <TextBlock Text="{Binding CurrentFileName}" />
             <TextBlock Text="{Binding PageCount, StringFormat='Pages: {0}'}" />
+            <Button Content="+" Command="{Binding ZoomInCommand}" />
+            <Button Content="{Binding Zoom, StringFormat='Zoom: {0:P0}'}" Command="{Binding ZoomDefaultCommand}" />
+            <Button Content="-" Command="{Binding ZoomOutCommand}" />
         </StackPanel>
         <ScrollViewer>
             <ItemsControl ItemsSource="{Binding Pages}">

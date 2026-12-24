@@ -13,7 +13,7 @@ public class PdfRenderer : IPdfRenderer
         {
             using var pdf = File.OpenRead(path);
             using var image = new MemoryStream();
-            PDFtoImage.Conversion.SavePng(imageStream: image, pdfStream: pdf, page: pageIndex);
+            PDFtoImage.Conversion.SavePng(imageStream: image, pdfStream: pdf, page: pageIndex, options: new(Dpi: 300));
             image.Position = 0;
 
             return new Bitmap(image);
