@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
@@ -27,6 +29,16 @@ public class PdfRenderer : IPdfRenderer
             using var pdf = File.OpenRead(path); 
 
             return PDFtoImage.Conversion.GetPageCount(pdf);
+        });
+    }
+
+    public async Task<IList<SizeF>> GetPageSizesAsync(string path)
+    {
+        return await Task.Run(() =>
+        {
+            using var pdf = File.OpenRead(path);
+
+            return PDFtoImage.Conversion.GetPageSizes(pdf);
         });
     }
 }
