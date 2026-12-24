@@ -19,13 +19,19 @@
             <Button Content="-" Command="{Binding ZoomOutCommand}" />
         </StackPanel>
         <ScrollViewer>
-            <ItemsControl ItemsSource="{Binding Pages}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Image Source="{Binding}" Margin="0,0,0,12" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <LayoutTransformControl>
+                <LayoutTransformControl.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}"/>
+                </LayoutTransformControl.LayoutTransform>
+                
+                <ItemsControl ItemsSource="{Binding Pages}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding}" Margin="0,0,0,12" Width="1800" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </LayoutTransformControl>
         </ScrollViewer>
     </DockPanel>
 </Window>
