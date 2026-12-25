@@ -22,16 +22,6 @@ public class PdfRenderer : IPdfRenderer
         });
     }
 
-    public async Task<int> GetPageCountAsync(string path)
-    {
-        return await Task.Run(() =>
-        {
-            using var pdf = File.OpenRead(path); 
-
-            return PDFtoImage.Conversion.GetPageCount(pdf);
-        });
-    }
-
     public async Task<IList<SizeF>> GetPageSizesAsync(string path)
     {
         return await Task.Run(() =>

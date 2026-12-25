@@ -18,7 +18,7 @@
             <Button Content="{Binding Zoom, StringFormat='Zoom: {0:P0}'}" Command="{Binding ZoomDefaultCommand}" />
             <Button Content="-" Command="{Binding ZoomOutCommand}" />
         </StackPanel>
-        <ScrollViewer>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto">
             <LayoutTransformControl>
                 <LayoutTransformControl.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}"/>
@@ -27,7 +27,9 @@
                 <ItemsControl ItemsSource="{Binding Pages}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Image Source="{Binding}" Margin="0,0,0,12" Width="1800" />
+                            <Border Background="AntiqueWhite" Width="{Binding Width}" Height="{Binding Height}" Margin="0,0,0,12">
+                                <Image Source="{Binding Picture}" /> 
+                            </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

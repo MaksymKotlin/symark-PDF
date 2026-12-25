@@ -8,6 +8,5 @@ namespace SymarkPdf.Services;
 public interface IPdfRenderer
 {
     Task<Bitmap> RenderPageAsync(string path, int pageIndex);
-    Task<int> GetPageCountAsync(string path);
     Task<IList<SizeF>> GetPageSizesAsync(string path);
 }

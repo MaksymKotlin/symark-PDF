@@ -1,10 +1,12 @@
 using System.IO;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using System.Drawing;
 using SymarkPdf.Services;
 
 namespace SymarkPdf.ViewModels;
@@ -13,7 +15,7 @@ public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial string CurrentFileName { get; set; }
     
-    public ObservableCollection<Bitmap> Pages { get; } = new();
+    public ObservableCollection<PageViewModel> Pages { get; } = new();
     [ObservableProperty] public partial int PageCount { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; }
     [ObservableProperty] public partial double Zoom { get; set; }
@@ -37,12 +39,12 @@ public partial class MainViewModel : ViewModelBase
         if (path != null)
         {
             CurrentFileName = Path.GetFileName(path);
-            PageCount = await _pdfRenderer.GetPageCountAsync(path);
+            var sizes = await _pdfRenderer.GetPageSizesAsync(path);
+            PageCount = sizes.Count;
             Pages.Clear();
             for (int i = 0; i < PageCount; i++)
             {
-                var page = await _pdfRenderer.RenderPageAsync(path, i);
-                Pages.Add(page);
+                Pages.Add(new PageViewModel(sizes[i].Width, sizes[i].Height));
             }
         }
     }
