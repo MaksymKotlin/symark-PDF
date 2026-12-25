@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Drawing;
+using Avalonia.Controls;
 using SymarkPdf.Services;
 
 namespace SymarkPdf.ViewModels;
@@ -14,14 +15,18 @@ namespace SymarkPdf.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial string CurrentFileName { get; set; }
-    
+
     public ObservableCollection<PageViewModel> Pages { get; } = new();
     [ObservableProperty] public partial int PageCount { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; }
     [ObservableProperty] public partial double Zoom { get; set; }
+    [ObservableProperty] public partial int firstPage { get; set; }
+    [ObservableProperty] public partial int lastPage { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
-    private static readonly double[] ZoomLevels = { 0.2, 0.5, 0.75, 0.90, 1, 1.1, 1.25, 1.50, 1.75, 2, 2.25, 2.50, 2.75, 3, 3.5, 4, 4.5, 5};
+
+    private static readonly double[] ZoomLevels =
+        { 0.2, 0.5, 0.75, 0.90, 1, 1.1, 1.25, 1.50, 1.75, 2, 2.25, 2.50, 2.75, 3, 3.5, 4, 4.5, 5 };
 
     public MainViewModel(IFileDialogService fileDialog, IPdfRenderer pdfRenderer)
     {
@@ -30,6 +35,29 @@ public partial class MainViewModel : ViewModelBase
         _pdfRenderer = pdfRenderer;
         ZoomIndex = 4;
         Zoom = 1;
+    }
+
+
+    public void UpdateCurrentPage(double offset, double viewportHeight)
+    {
+        firstPage = FindPage(offset);
+        lastPage = FindPage(offset + viewportHeight);
+        
+    }
+    
+    int FindPage(double position)
+    {
+        double end = 0;
+        for (int i = 0; i < Pages.Count; i++)
+        {
+            end += (Pages[i].Height + 12) * Zoom;
+            if (position < end)
+            {
+                return i + 1;
+            }
+        }
+
+        return Pages.Count;
     }
 
     [RelayCommand]
@@ -48,7 +76,7 @@ public partial class MainViewModel : ViewModelBase
             }
         }
     }
-    
+
     [RelayCommand]
     private void ZoomIn()
     {
@@ -58,7 +86,7 @@ public partial class MainViewModel : ViewModelBase
             Zoom = ZoomLevels[ZoomIndex];
         }
     }
-    
+
     [RelayCommand]
     private void ZoomOut()
     {
@@ -68,7 +96,7 @@ public partial class MainViewModel : ViewModelBase
             Zoom = ZoomLevels[ZoomIndex];
         }
     }
-    
+
     [RelayCommand]
     private void ZoomDefault()
     {
