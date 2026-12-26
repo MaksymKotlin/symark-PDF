@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -93,8 +94,21 @@ public partial class MainViewModel : ViewModelBase
     private async Task RenderVisiblePagesAsync(int first, int last)
     {
         if(_path == null) return;
+        
+        const int Margin = 2;
+        int from = Math.Max(0, first - 1 - Margin);
+        int to = Math.Min(Pages.Count - 1, last - 1 + Margin);
+        
+        for (int i = 0; i < PageCount; i++)
+        {
+            if (i < from || i > to)
+            {
+                var page = Pages[i];
+                page.Picture = null;
+            }
+        }
 
-        for (int i = first - 1; i <= last - 1; i++)
+        for (int i = from; i <= to; i++)
         {
             var page = Pages[i];
             if (page.Picture == null)
