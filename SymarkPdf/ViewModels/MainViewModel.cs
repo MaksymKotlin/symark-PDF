@@ -15,11 +15,12 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial int PageCount { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; }
     [ObservableProperty] public partial double Zoom { get; set; }
-    public int firstPage { get; set; }
-    public int lastPage { get; set; }
+    public int FirstPage { get; set; }
+    public int LastPage { get; set; }
     [ObservableProperty] public partial string CurrentPageNumber { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
+    private string? _path;
 
     private static readonly double[] ZoomLevels =
         { 0.2, 0.5, 0.75, 0.90, 1, 1.1, 1.25, 1.50, 1.75, 2, 2.25, 2.50, 2.75, 3, 3.5, 4, 4.5, 5 };
@@ -36,16 +37,16 @@ public partial class MainViewModel : ViewModelBase
 
     public void UpdateCurrentPage(double offset, double viewportHeight)
     {
-        firstPage = FindPage(offset);
-        lastPage = FindPage(offset + viewportHeight);
+        FirstPage = FindPage(offset) + 1;
+        LastPage = FindPage(offset + viewportHeight) + 1;
 
-        if (firstPage == lastPage)
+        if (FirstPage == LastPage)
         {
-            CurrentPageNumber = $"{firstPage}";
+            CurrentPageNumber = $"{FirstPage}";
         }
         else
         {
-            CurrentPageNumber = $"{firstPage}-{lastPage}";
+            CurrentPageNumber = $"{FirstPage}-{LastPage}";
         }
         
     }
@@ -58,11 +59,11 @@ public partial class MainViewModel : ViewModelBase
             end += (Pages[i].Height + 12) * Zoom;
             if (position < end)
             {
-                return i + 1;
+                return i;
             }
         }
 
-        return Pages.Count;
+        return Pages.Count - 1;
     }
 
     [RelayCommand]
@@ -71,8 +72,9 @@ public partial class MainViewModel : ViewModelBase
         string? path = await _fileDialog.PickPdfAsync();
         if (path != null)
         {
-            CurrentFileName = Path.GetFileName(path);
-            var sizes = await _pdfRenderer.GetPageSizesAsync(path);
+            _path = path;
+            CurrentFileName = Path.GetFileName(_path);
+            var sizes = await _pdfRenderer.GetPageSizesAsync(_path);
             PageCount = sizes.Count;
             Pages.Clear();
             for (int i = 0; i < PageCount; i++)
