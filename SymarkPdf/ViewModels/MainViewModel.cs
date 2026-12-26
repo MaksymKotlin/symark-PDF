@@ -1,13 +1,8 @@
 using System.IO;
-using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
-using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
-using System.Drawing;
-using Avalonia.Controls;
 using SymarkPdf.Services;
 
 namespace SymarkPdf.ViewModels;
@@ -20,8 +15,9 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial int PageCount { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; }
     [ObservableProperty] public partial double Zoom { get; set; }
-    [ObservableProperty] public partial int firstPage { get; set; }
-    [ObservableProperty] public partial int lastPage { get; set; }
+    public int firstPage { get; set; }
+    public int lastPage { get; set; }
+    [ObservableProperty] public partial string CurrentPageNumber { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
 
@@ -42,6 +38,15 @@ public partial class MainViewModel : ViewModelBase
     {
         firstPage = FindPage(offset);
         lastPage = FindPage(offset + viewportHeight);
+
+        if (firstPage == lastPage)
+        {
+            CurrentPageNumber = $"{firstPage}";
+        }
+        else
+        {
+            CurrentPageNumber = $"{firstPage}-{lastPage}";
+        }
         
     }
     

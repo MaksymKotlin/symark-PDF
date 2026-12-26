@@ -17,9 +17,7 @@
             <Button Content="+" Command="{Binding ZoomInCommand}" />
             <Button Content="{Binding Zoom, StringFormat='Zoom: {0:P0}'}" Command="{Binding ZoomDefaultCommand}" />
             <Button Content="-" Command="{Binding ZoomOutCommand}" />
-            <TextBlock Text="{Binding firstPage}" />
-            <TextBlock Text="-" />
-            <TextBlock Text="{Binding lastPage}" />
+            <TextBlock Text="{Binding CurrentPageNumber}" />
         </StackPanel>
         <ScrollViewer HorizontalScrollBarVisibility="Auto" ScrollChanged="ScrollChanged">
             <LayoutTransformControl>

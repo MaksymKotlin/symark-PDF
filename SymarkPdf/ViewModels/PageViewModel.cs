@@ -1,11 +1,5 @@
-using System.IO;
-using System;
-using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using System.Collections.ObjectModel;
-using SymarkPdf.Services;
 
 namespace SymarkPdf.ViewModels;
 
