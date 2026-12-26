@@ -2,7 +2,7 @@
 
 ## MVP
 - [X] User can open a PDF document.
-- [ ] User can zoom in and out.
+- [X] 
 - [ ] User can add text to the document.
 - [ ] User can change the font family, weight, style and size of text.
 - [ ] User can change the line spacing of text.
@@ -13,6 +13,9 @@
 - [ ] User can undo and redo every change (Ctrl+Z / Ctrl+Y).
 - [ ] User's work is saved automatically (at most the last 3 seconds can be lost).
 - [ ] User can export the document to PDF.
+
+## Before release
+- [ ] Add THIRD-PARTY-NOTICES.txt with licenses of all libraries.
 
 ## Later
 - User can use keyboard shortcuts (e.g. Ctrl+T adds text).
