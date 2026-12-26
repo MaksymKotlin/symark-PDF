@@ -10,11 +10,11 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
     
-    private void ScrollChanged (object? sender, ScrollChangedEventArgs e)
+    private async void ScrollChanged (object? sender, ScrollChangedEventArgs e)
     {
         if (sender is ScrollViewer offset && DataContext is MainViewModel vm)
         {
-            vm.UpdateCurrentPage(offset.Offset.Y, offset.Viewport.Height);
+            await vm.UpdateCurrentPage(offset.Offset.Y, offset.Viewport.Height);
         }
     }
 }

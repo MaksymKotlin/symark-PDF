@@ -35,8 +35,12 @@ public partial class MainViewModel : ViewModelBase
     }
 
 
-    public void UpdateCurrentPage(double offset, double viewportHeight)
+    public async Task UpdateCurrentPage(double offset, double viewportHeight)
     {
+        if (Pages.Count == 0)
+        {
+            return;
+        }
         FirstPage = FindPage(offset) + 1;
         LastPage = FindPage(offset + viewportHeight) + 1;
 
@@ -48,6 +52,8 @@ public partial class MainViewModel : ViewModelBase
         {
             CurrentPageNumber = $"{FirstPage}-{LastPage}";
         }
+        
+        await RenderVisiblePagesAsync(FirstPage, LastPage);
         
     }
     
@@ -80,6 +86,20 @@ public partial class MainViewModel : ViewModelBase
             for (int i = 0; i < PageCount; i++)
             {
                 Pages.Add(new PageViewModel(sizes[i].Width, sizes[i].Height));
+            }
+        }
+    }
+    
+    private async Task RenderVisiblePagesAsync(int first, int last)
+    {
+        if(_path == null) return;
+
+        for (int i = first - 1; i <= last - 1; i++)
+        {
+            var page = Pages[i];
+            if (page.Picture == null)
+            {
+                page.Picture = await _pdfRenderer.RenderPageAsync(_path, i);
             }
         }
     }
