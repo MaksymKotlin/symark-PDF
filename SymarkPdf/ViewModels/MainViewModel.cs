@@ -18,10 +18,13 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial double Zoom { get; set; }
     public int FirstPage { get; set; }
     public int LastPage { get; set; }
-    [ObservableProperty] public partial string CurrentPageNumber { get; set; }
+    [ObservableProperty] public partial string? CurrentPageNumber { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
     private string? _path;
+    private int _from;
+    private int _to;
+    private bool _isRendering;
 
     private static readonly double[] ZoomLevels =
         { 0.2, 0.5, 0.75, 0.90, 1, 1.1, 1.25, 1.50, 1.75, 2, 2.25, 2.50, 2.75, 3, 3.5, 4, 4.5, 5 };
@@ -42,6 +45,7 @@ public partial class MainViewModel : ViewModelBase
         {
             return;
         }
+
         FirstPage = FindPage(offset) + 1;
         LastPage = FindPage(offset + viewportHeight) + 1;
 
@@ -53,11 +57,10 @@ public partial class MainViewModel : ViewModelBase
         {
             CurrentPageNumber = $"{FirstPage}-{LastPage}";
         }
-        
+
         await RenderVisiblePagesAsync(FirstPage, LastPage);
-        
     }
-    
+
     int FindPage(double position)
     {
         double end = 0;
@@ -90,32 +93,49 @@ public partial class MainViewModel : ViewModelBase
             }
         }
     }
-    
+
     private async Task RenderVisiblePagesAsync(int first, int last)
     {
-        if(_path == null) return;
-        
-        const int Margin = 2;
-        int from = Math.Max(0, first - 1 - Margin);
-        int to = Math.Min(Pages.Count - 1, last - 1 + Margin);
+        if (_path == null) return;
+
+        const int margin = 2;
+        _from = Math.Max(0, first - 1 - margin);
+        _to = Math.Min(Pages.Count - 1, last - 1 + margin);
         
         for (int i = 0; i < PageCount; i++)
         {
-            if (i < from || i > to)
+            if (i < _from || i > _to)
             {
                 var page = Pages[i];
                 page.Picture = null;
             }
         }
+        
+        if (_isRendering) return;
+        _isRendering =  true;
+        
+        int missingPage = FindMissingPage(_from, _to);
 
+        while (missingPage != -1)
+        {
+            var page = Pages[missingPage];
+            page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage);
+            missingPage = FindMissingPage(_from, _to);
+        }
+        
+        _isRendering = false;
+    }
+
+    private int FindMissingPage(int from, int to)
+    {
         for (int i = from; i <= to; i++)
         {
-            var page = Pages[i];
-            if (page.Picture == null)
+            if (Pages[i].Picture == null)
             {
-                page.Picture = await _pdfRenderer.RenderPageAsync(_path, i);
+                return i;
             }
         }
+        return -1;
     }
 
     [RelayCommand]
