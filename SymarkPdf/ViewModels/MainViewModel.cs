@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using System.Linq;
 using SymarkPdf.Services;
+using SymarkPdf.Models;
 
 namespace SymarkPdf.ViewModels;
 
@@ -46,8 +49,10 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        FirstPage = FindPage(offset) + 1;
-        LastPage = FindPage(offset + viewportHeight) + 1;
+        IReadOnlyList<double> pages = Pages.Select(p => p.Height).ToList();
+
+        FirstPage = PageLayout.FindPage(offset, pages, Zoom) + 1;
+        LastPage = PageLayout.FindPage(offset + viewportHeight, pages, Zoom) + 1;
 
         if (FirstPage == LastPage)
         {
@@ -59,21 +64,6 @@ public partial class MainViewModel : ViewModelBase
         }
 
         await RenderVisiblePagesAsync(FirstPage, LastPage);
-    }
-
-    int FindPage(double position)
-    {
-        double end = 0;
-        for (int i = 0; i < Pages.Count; i++)
-        {
-            end += (Pages[i].Height + 12) * Zoom;
-            if (position < end)
-            {
-                return i;
-            }
-        }
-
-        return Pages.Count - 1;
     }
 
     [RelayCommand]
@@ -101,7 +91,7 @@ public partial class MainViewModel : ViewModelBase
         const int margin = 2;
         _from = Math.Max(0, first - 1 - margin);
         _to = Math.Min(Pages.Count - 1, last - 1 + margin);
-        
+
         for (int i = 0; i < PageCount; i++)
         {
             if (i < _from || i > _to)
@@ -110,10 +100,10 @@ public partial class MainViewModel : ViewModelBase
                 page.Picture = null;
             }
         }
-        
+
         if (_isRendering) return;
-        _isRendering =  true;
-        
+        _isRendering = true;
+
         int missingPage = FindMissingPage(_from, _to);
 
         while (missingPage != -1)
@@ -122,7 +112,7 @@ public partial class MainViewModel : ViewModelBase
             page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage);
             missingPage = FindMissingPage(_from, _to);
         }
-        
+
         _isRendering = false;
     }
 
@@ -135,6 +125,7 @@ public partial class MainViewModel : ViewModelBase
                 return i;
             }
         }
+
         return -1;
     }
 
