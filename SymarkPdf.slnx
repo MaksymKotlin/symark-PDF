@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="SymarkPdf.Tests/SymarkPdf.Tests.csproj" />
   <Project Path="SymarkPdf/SymarkPdf.csproj" />
 </Solution>
