@@ -2,7 +2,7 @@
 
 ## MVP
 - [X] User can open a PDF document.
-- [X] 
+- [X] User can zoom in and out
 - [ ] User can add text to the document.
 - [ ] User can change the font family, weight, style and size of text.
 - [ ] User can change the line spacing of text.
