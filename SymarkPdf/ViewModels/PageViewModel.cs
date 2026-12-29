@@ -14,4 +14,11 @@ public partial class PageViewModel : ViewModelBase
         Width = width / 72.0 * 96;
         Height = height / 72.0 * 96;
     }
+
+    public void ClearPicture()
+    {
+        var pictureData = Picture;
+        Picture = null;
+        pictureData?.Dispose();
+    }
 }

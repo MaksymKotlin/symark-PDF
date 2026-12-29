@@ -76,6 +76,11 @@ public partial class MainViewModel : ViewModelBase
             CurrentFileName = Path.GetFileName(_path);
             var sizes = await _pdfRenderer.GetPageSizesAsync(_path);
             PageCount = sizes.Count;
+
+            for (int i = 0; i < Pages.Count; i++)
+            {
+                Pages[i].ClearPicture();
+            }
             Pages.Clear();
             for (int i = 0; i < PageCount; i++)
             {
@@ -85,8 +90,7 @@ public partial class MainViewModel : ViewModelBase
     }
 
     private async Task RenderVisiblePagesAsync(int first, int last)
-    {
-        if (_path == null) return;
+    { if (_path == null) return;
 
         const int margin = 2;
         _from = Math.Max(0, first - 1 - margin);
@@ -97,7 +101,7 @@ public partial class MainViewModel : ViewModelBase
             if (i < _from || i > _to)
             {
                 var page = Pages[i];
-                page.Picture = null;
+                page.ClearPicture();
             }
         }
 
@@ -110,6 +114,10 @@ public partial class MainViewModel : ViewModelBase
         {
             var page = Pages[missingPage];
             page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage);
+            if (missingPage < _from || missingPage > _to)
+            {
+                page.ClearPicture();
+            }
             missingPage = FindMissingPage(_from, _to);
         }
 
