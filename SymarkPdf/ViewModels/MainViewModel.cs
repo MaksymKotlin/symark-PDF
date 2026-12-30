@@ -15,6 +15,7 @@ public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial string? CurrentFileName { get; set; }
     [ObservableProperty] public partial string? CurrentFileNameError { get; set; }
+    [ObservableProperty] public partial string? CorruptedPageError { get; set; }
     public ObservableCollection<PageViewModel> Pages { get; } = new();
     [ObservableProperty] public partial int PageCount { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; }
@@ -37,34 +38,10 @@ public partial class MainViewModel : ViewModelBase
         _fileDialog = fileDialog;
         CurrentFileName = "No file opened";
         CurrentFileNameError = null;
+        CorruptedPageError = null;
         _pdfRenderer = pdfRenderer;
         ZoomIndex = 4;
         Zoom = 1;
-    }
-
-
-    public async Task UpdateCurrentPage(double offset, double viewportHeight)
-    {
-        if (Pages.Count == 0)
-        {
-            return;
-        }
-
-        IReadOnlyList<double> pages = Pages.Select(p => p.Height).ToList();
-
-        FirstPage = PageLayout.FindPage(offset, pages, Zoom) + 1;
-        LastPage = PageLayout.FindPage(offset + viewportHeight, pages, Zoom) + 1;
-
-        if (FirstPage == LastPage)
-        {
-            CurrentPageNumber = $"{FirstPage}";
-        }
-        else
-        {
-            CurrentPageNumber = $"{FirstPage}-{LastPage}";
-        }
-
-        await RenderVisiblePagesAsync(FirstPage, LastPage);
     }
 
     [RelayCommand]
@@ -84,6 +61,7 @@ public partial class MainViewModel : ViewModelBase
                 for (int i = 0; i < Pages.Count; i++)
                 {
                     Pages[i].ClearPicture();
+                    CorruptedPageError = null;
                 }
 
                 Pages.Clear();
@@ -97,56 +75,6 @@ public partial class MainViewModel : ViewModelBase
                 CurrentFileNameError = Path.GetFileName(path) + " - " + ex.Message;
             }
         }
-    }
-
-    private async Task RenderVisiblePagesAsync(int first, int last)
-    {
-        if (_path == null) return;
-
-        const int margin = 2;
-        _from = Math.Max(0, first - 1 - margin);
-        _to = Math.Min(Pages.Count - 1, last - 1 + margin);
-
-        for (int i = 0; i < PageCount; i++)
-        {
-            if (i < _from || i > _to)
-            {
-                var page = Pages[i];
-                page.ClearPicture();
-            }
-        }
-
-        if (_isRendering) return;
-        _isRendering = true;
-
-        int missingPage = FindMissingPage(_from, _to);
-
-        while (missingPage != -1)
-        {
-            var page = Pages[missingPage];
-            page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage);
-            if (missingPage < _from || missingPage > _to)
-            {
-                page.ClearPicture();
-            }
-
-            missingPage = FindMissingPage(_from, _to);
-        }
-
-        _isRendering = false;
-    }
-
-    private int FindMissingPage(int from, int to)
-    {
-        for (int i = from; i <= to; i++)
-        {
-            if (Pages[i].Picture == null)
-            {
-                return i;
-            }
-        }
-
-        return -1;
     }
 
     [RelayCommand]
@@ -174,5 +102,95 @@ public partial class MainViewModel : ViewModelBase
     {
         ZoomIndex = 4;
         Zoom = ZoomLevels[ZoomIndex];
+    }
+
+
+    public async Task UpdateCurrentPage(double offset, double viewportHeight)
+    {
+        if (Pages.Count == 0)
+        {
+            return;
+        }
+
+        IReadOnlyList<double> pages = Pages.Select(p => p.Height).ToList();
+
+        FirstPage = PageLayout.FindPage(offset, pages, Zoom) + 1;
+        LastPage = PageLayout.FindPage(offset + viewportHeight, pages, Zoom) + 1;
+
+        if (FirstPage == LastPage)
+        {
+            CurrentPageNumber = $"{FirstPage}";
+        }
+        else
+        {
+            CurrentPageNumber = $"{FirstPage}-{LastPage}";
+        }
+
+        await RenderVisiblePagesAsync(FirstPage, LastPage);
+    }
+
+
+    private int FindMissingPage(int from, int to)
+    {
+        for (int i = from; i <= to; i++)
+        {
+            if (Pages[i].Picture == null && Pages[i].RenderFailed == false)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+
+    private async Task RenderVisiblePagesAsync(int first, int last)
+    {
+        if (_path == null) return;
+
+        const int margin = 2;
+        _from = Math.Max(0, first - 1 - margin);
+        _to = Math.Min(Pages.Count - 1, last - 1 + margin);
+
+        for (int i = 0; i < PageCount; i++)
+        {
+            if (i < _from || i > _to)
+            {
+                var page = Pages[i];
+                page.ClearPicture();
+            }
+        }
+
+        if (_isRendering) return;
+        _isRendering = true;
+
+        int missingPage = FindMissingPage(_from, _to);
+
+        try
+        {
+            while (missingPage != -1)
+            {
+                try
+                {
+                    var page = Pages[missingPage];
+                    page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage);
+                    if (missingPage < _from || missingPage > _to)
+                    {
+                        page.ClearPicture();
+                    }
+                }
+                catch (Exception e)
+                {
+                    CorruptedPageError = e.Message + "Page " + missingPage + " could not be displayed";
+                    Pages[missingPage].RenderFailed = true;
+                }
+
+                missingPage = FindMissingPage(_from, _to);
+            }
+        }
+        finally
+        {
+            _isRendering = false;
+        }
     }
 }

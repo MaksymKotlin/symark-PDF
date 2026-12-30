@@ -7,7 +7,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
 
-
 namespace SymarkPdf.Services;
 
 public class PdfRenderer : IPdfRenderer
@@ -18,12 +17,11 @@ public class PdfRenderer : IPdfRenderer
         {
             using var pdf = File.OpenRead(path);
             using var image = PDFtoImage.Conversion.ToImage(pdfStream: pdf, page: pageIndex, options: new(Dpi: 300));
-
-            return new Bitmap(PixelFormat.Bgra8888, 
-                AlphaFormat.Premul, 
-                data: image.GetPixels(), 
-                size: new PixelSize(image.Width, image.Height), 
-                dpi: new Vector(96, 96), 
+            return new Bitmap(PixelFormat.Bgra8888,
+                AlphaFormat.Premul,
+                data: image.GetPixels(),
+                size: new PixelSize(image.Width, image.Height),
+                dpi: new Vector(96, 96),
                 stride: image.RowBytes);
         });
     }
