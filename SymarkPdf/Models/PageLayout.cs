@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SymarkPdf.Models;
@@ -19,5 +20,15 @@ public class PageLayout
         }
 
         return pages.Count - 1;
+    }
+
+    public static int CalculateDpi(double zoom, double screenScaling)
+    {
+        const int deviceIndependentPixels = 96;
+        const int maxDpi = 300;
+        int dpi = (int)Math.Ceiling(deviceIndependentPixels * zoom * screenScaling);
+        if (dpi > maxDpi) dpi = maxDpi;
+        
+        return dpi;
     }
 }

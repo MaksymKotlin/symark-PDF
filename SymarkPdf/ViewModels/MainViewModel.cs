@@ -134,7 +134,7 @@ public partial class MainViewModel : ViewModelBase
     {
         for (int i = from; i <= to; i++)
         {
-            if (Pages[i].Picture == null && Pages[i].RenderFailed == false)
+            if ((Pages[i].Picture == null || Pages[i].CurrentDpi != PageLayout.CalculateDpi(Zoom, 1)) && Pages[i].RenderFailed == false)
             {
                 return i;
             }
@@ -173,7 +173,15 @@ public partial class MainViewModel : ViewModelBase
                 try
                 {
                     var page = Pages[missingPage];
-                    page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage);
+                    int dpi = PageLayout.CalculateDpi(Zoom, 1);
+
+                    var oldPicture = page.Picture;
+                    page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage, dpi);
+                    page.CurrentDpi = dpi;
+                    
+                    oldPicture?.Dispose();
+                    
+                    
                     if (missingPage < _from || missingPage > _to)
                     {
                         page.ClearPicture();
@@ -181,7 +189,7 @@ public partial class MainViewModel : ViewModelBase
                 }
                 catch (Exception e)
                 {
-                    CorruptedPageError = e.Message + "Page " + missingPage + " could not be displayed";
+                    CorruptedPageError = "Page " + (missingPage + 1) + " could not be displayed. " + e.Message;
                     Pages[missingPage].RenderFailed = true;
                 }
 

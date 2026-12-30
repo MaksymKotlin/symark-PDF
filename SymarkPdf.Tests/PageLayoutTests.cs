@@ -41,4 +41,32 @@ public class PageLayoutTests
         int pageIndex = PageLayout.FindPage(624, [], 1);
         Assert.Equal(-1, pageIndex);
     }
+    
+    [Theory]
+    [InlineData(1, 96)]
+    [InlineData(2, 192)]
+    [InlineData(0.35, 34)]
+    [InlineData(5, 300)]
+    public void Calculate_WorkingWithDifferentZooms(double zoom, int expected)
+    {
+        int dpi = PageLayout.CalculateDpi(zoom, 1);
+        Assert.Equal(expected, dpi);
+    }
+    
+    [Theory]
+    [InlineData(1, 96)]
+    [InlineData(2, 192)]
+    [InlineData(1.25, 120)]
+    public void Calculate_WorkingWithDifferentScreenScaling(double screenScaling, int expected)
+    {
+        int dpi = PageLayout.CalculateDpi(1, screenScaling);
+        Assert.Equal(expected, dpi);
+    }
+    
+    [Fact]
+    public void Calculate_WorkingWithZoomAndScreenScaling()
+    {
+        int dpi = PageLayout.CalculateDpi(1.75, 1.25);
+        Assert.Equal(210, dpi);
+    }
 }
