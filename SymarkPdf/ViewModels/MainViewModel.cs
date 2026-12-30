@@ -18,7 +18,6 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial string? CorruptedPageError { get; set; }
     public ObservableCollection<PageViewModel> Pages { get; } = new();
     [ObservableProperty] public partial int PageCount { get; set; }
-    [ObservableProperty] public partial int ZoomIndex { get; set; }
     [ObservableProperty] public partial double Zoom { get; set; }
     public int FirstPage { get; set; }
     public int LastPage { get; set; }
@@ -40,7 +39,6 @@ public partial class MainViewModel : ViewModelBase
         CurrentFileNameError = null;
         CorruptedPageError = null;
         _pdfRenderer = pdfRenderer;
-        ZoomIndex = 4;
         Zoom = 1;
     }
 
@@ -80,28 +78,33 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ZoomIn()
     {
-        if (ZoomIndex < ZoomLevels.Length - 1)
+        for (int i = 0; i < ZoomLevels.Length; i++)
         {
-            ZoomIndex++;
-            Zoom = ZoomLevels[ZoomIndex];
+            if (Zoom < ZoomLevels[i])
+            {
+                Zoom = ZoomLevels[i];
+                return;
+            }
         }
     }
 
     [RelayCommand]
     private void ZoomOut()
     {
-        if (ZoomIndex > 0)
+        for (int i = ZoomLevels.Length - 1; i >= 0; i--)
         {
-            ZoomIndex--;
-            Zoom = ZoomLevels[ZoomIndex];
+            if (Zoom > ZoomLevels[i])
+            {
+                Zoom = ZoomLevels[i];
+                return;
+            }
         }
     }
 
     [RelayCommand]
     private void ZoomDefault()
     {
-        ZoomIndex = 4;
-        Zoom = ZoomLevels[ZoomIndex];
+        Zoom = 1;
     }
 
 
