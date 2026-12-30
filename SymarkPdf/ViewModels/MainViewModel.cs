@@ -13,8 +13,8 @@ namespace SymarkPdf.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    [ObservableProperty] public partial string CurrentFileName { get; set; }
-
+    [ObservableProperty] public partial string? CurrentFileName { get; set; }
+    [ObservableProperty] public partial string? CurrentFileNameError { get; set; }
     public ObservableCollection<PageViewModel> Pages { get; } = new();
     [ObservableProperty] public partial int PageCount { get; set; }
     [ObservableProperty] public partial int ZoomIndex { get; set; }
@@ -36,6 +36,7 @@ public partial class MainViewModel : ViewModelBase
     {
         _fileDialog = fileDialog;
         CurrentFileName = "No file opened";
+        CurrentFileNameError = null;
         _pdfRenderer = pdfRenderer;
         ZoomIndex = 4;
         Zoom = 1;
@@ -72,25 +73,35 @@ public partial class MainViewModel : ViewModelBase
         string? path = await _fileDialog.PickPdfAsync();
         if (path != null)
         {
-            _path = path;
-            CurrentFileName = Path.GetFileName(_path);
-            var sizes = await _pdfRenderer.GetPageSizesAsync(_path);
-            PageCount = sizes.Count;
+            try
+            {
+                var sizes = await _pdfRenderer.GetPageSizesAsync(path);
+                _path = path;
+                CurrentFileName = Path.GetFileName(_path);
+                CurrentFileNameError = null;
+                PageCount = sizes.Count;
 
-            for (int i = 0; i < Pages.Count; i++)
-            {
-                Pages[i].ClearPicture();
+                for (int i = 0; i < Pages.Count; i++)
+                {
+                    Pages[i].ClearPicture();
+                }
+
+                Pages.Clear();
+                for (int i = 0; i < PageCount; i++)
+                {
+                    Pages.Add(new PageViewModel(sizes[i].Width, sizes[i].Height));
+                }
             }
-            Pages.Clear();
-            for (int i = 0; i < PageCount; i++)
+            catch (Exception ex)
             {
-                Pages.Add(new PageViewModel(sizes[i].Width, sizes[i].Height));
+                CurrentFileNameError = Path.GetFileName(path) + " - " + ex.Message;
             }
         }
     }
 
     private async Task RenderVisiblePagesAsync(int first, int last)
-    { if (_path == null) return;
+    {
+        if (_path == null) return;
 
         const int margin = 2;
         _from = Math.Max(0, first - 1 - margin);
@@ -118,6 +129,7 @@ public partial class MainViewModel : ViewModelBase
             {
                 page.ClearPicture();
             }
+
             missingPage = FindMissingPage(_from, _to);
         }
 
