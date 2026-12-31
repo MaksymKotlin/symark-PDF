@@ -21,6 +21,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial double Zoom { get; set; }
     public int FirstPage { get; set; }
     public int LastPage { get; set; }
+    public double ViewportWidth { get; set; }
     [ObservableProperty] public partial string? CurrentPageNumber { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
@@ -39,7 +40,6 @@ public partial class MainViewModel : ViewModelBase
         CurrentFileNameError = null;
         CorruptedPageError = null;
         _pdfRenderer = pdfRenderer;
-        Zoom = 1;
     }
 
     [RelayCommand]
@@ -67,6 +67,8 @@ public partial class MainViewModel : ViewModelBase
                 {
                     Pages.Add(new PageViewModel(sizes[i].Width, sizes[i].Height));
                 }
+
+                Zoom = PageLayout.CalculateZoom(ViewportWidth, Pages[0].Width);
             }
             catch (Exception ex)
             {
@@ -108,8 +110,9 @@ public partial class MainViewModel : ViewModelBase
     }
 
 
-    public async Task UpdateCurrentPage(double offset, double viewportHeight)
+    public async Task UpdateCurrentPage(double offset, double viewportHeight, double viewportWidth)
     {
+        ViewportWidth = viewportWidth;
         if (Pages.Count == 0)
         {
             return;
@@ -137,7 +140,8 @@ public partial class MainViewModel : ViewModelBase
     {
         for (int i = from; i <= to; i++)
         {
-            if ((Pages[i].Picture == null || Pages[i].CurrentDpi != PageLayout.CalculateDpi(Zoom, 1)) && Pages[i].RenderFailed == false)
+            if ((Pages[i].Picture == null || Pages[i].CurrentDpi != PageLayout.CalculateDpi(Zoom, 1)) &&
+                Pages[i].RenderFailed == false)
             {
                 return i;
             }
@@ -181,10 +185,10 @@ public partial class MainViewModel : ViewModelBase
                     var oldPicture = page.Picture;
                     page.Picture = await _pdfRenderer.RenderPageAsync(_path, missingPage, dpi);
                     page.CurrentDpi = dpi;
-                    
+
                     oldPicture?.Dispose();
-                    
-                    
+
+
                     if (missingPage < _from || missingPage > _to)
                     {
                         page.ClearPicture();

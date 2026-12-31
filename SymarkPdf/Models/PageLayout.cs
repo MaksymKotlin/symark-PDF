@@ -28,7 +28,18 @@ public class PageLayout
         const int maxDpi = 300;
         int dpi = (int)Math.Ceiling(deviceIndependentPixels * zoom * screenScaling);
         if (dpi > maxDpi) dpi = maxDpi;
-        
+
         return dpi;
+    }
+
+    public static double CalculateZoom(double windowWidth, double pageWidth)
+    {
+        double zoom = 1.0;
+        if (windowWidth < pageWidth)
+        {
+            zoom = windowWidth / pageWidth;
+        }
+
+        return zoom;
     }
 }
