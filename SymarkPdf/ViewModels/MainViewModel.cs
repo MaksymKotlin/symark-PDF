@@ -22,6 +22,7 @@ public partial class MainViewModel : ViewModelBase
     public int FirstPage { get; set; }
     public int LastPage { get; set; }
     public double ViewportWidth { get; set; }
+    public event Action? DocumentOpened;
     [ObservableProperty] public partial string? CurrentPageNumber { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
     private readonly IFileDialogService _fileDialog;
@@ -40,6 +41,7 @@ public partial class MainViewModel : ViewModelBase
         CurrentFileNameError = null;
         CorruptedPageError = null;
         _pdfRenderer = pdfRenderer;
+        Zoom = 1;
     }
 
     [RelayCommand]
@@ -69,6 +71,8 @@ public partial class MainViewModel : ViewModelBase
                 }
 
                 Zoom = PageLayout.CalculateZoom(ViewportWidth, Pages[0].Width);
+                
+                DocumentOpened?.Invoke();
             }
             catch (Exception ex)
             {

@@ -15,6 +15,21 @@ public partial class MainWindow : Window
     private double _lastZoom = 1;
     private Vector _lastOffset;
 
+
+    private void OnDataContextChanged(object? sender, EventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.DocumentOpened += OnDocumentOpened;
+        }
+    }
+
+    private void OnDocumentOpened()
+    {
+        _lastOffset = Vector.Zero;
+        ScrollViewer.Offset = _lastOffset;
+    }
+
     private async void ScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
         if (sender is ScrollViewer offset && DataContext is MainViewModel vm)

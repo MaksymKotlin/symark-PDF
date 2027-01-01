@@ -7,6 +7,7 @@
         x:Class="SymarkPdf.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
+        DataContextChanged="OnDataContextChanged"
         Title="SymarkPdf">
 
     <DockPanel>
@@ -21,7 +22,7 @@
             <Button Content="-" Command="{Binding ZoomOutCommand}" />
             <TextBlock Text="{Binding CurrentPageNumber}" />
         </StackPanel>
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" ScrollChanged="ScrollChanged">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" ScrollChanged="ScrollChanged" x:Name="ScrollViewer">
             <LayoutTransformControl>
                 <LayoutTransformControl.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}" />
