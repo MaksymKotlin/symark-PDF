@@ -22,6 +22,7 @@ public partial class MainViewModel : ViewModelBase
     public int FirstPage { get; set; }
     public int LastPage { get; set; }
     public double ViewportWidth { get; set; }
+    public double ViewportHeight { get; set; }
     public event Action? DocumentOpened;
     [ObservableProperty] public partial string? CurrentPageNumber { get; set; }
     private readonly IPdfRenderer _pdfRenderer;
@@ -73,6 +74,11 @@ public partial class MainViewModel : ViewModelBase
                 Zoom = PageLayout.CalculateZoom(ViewportWidth, Pages[0].Width);
                 
                 DocumentOpened?.Invoke();
+
+                if (ViewportHeight > 0 && ViewportWidth > 0)
+                {
+                    await UpdateCurrentPage(0, ViewportHeight, ViewportWidth);
+                }
             }
             catch (Exception ex)
             {
@@ -117,6 +123,8 @@ public partial class MainViewModel : ViewModelBase
     public async Task UpdateCurrentPage(double offset, double viewportHeight, double viewportWidth)
     {
         ViewportWidth = viewportWidth;
+        ViewportHeight = viewportHeight;
+        
         if (Pages.Count == 0)
         {
             return;
