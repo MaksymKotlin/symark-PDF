@@ -72,7 +72,7 @@ public partial class MainViewModel : ViewModelBase
                 }
 
                 Zoom = PageLayout.CalculateZoom(ViewportWidth, Pages[0].Width);
-                
+
                 DocumentOpened?.Invoke();
 
                 if (ViewportHeight > 0 && ViewportWidth > 0)
@@ -85,6 +85,21 @@ public partial class MainViewModel : ViewModelBase
                 CurrentFileNameError = Path.GetFileName(path) + " - " + ex.Message;
             }
         }
+    }
+
+    public double GetOffset(int userPageNumber)
+    {
+        IReadOnlyList<double> pages = Pages.Select(p => p.Height).ToList();
+
+        if (pages.Count == 0)
+        {
+            return 0;
+        }
+
+        userPageNumber = Math.Clamp(userPageNumber, 1, pages.Count);
+
+        double offsetY = PageLayout.FindOffset(userPageNumber, pages, Zoom);
+        return offsetY;
     }
 
     [RelayCommand]
@@ -119,12 +134,11 @@ public partial class MainViewModel : ViewModelBase
         Zoom = 1;
     }
 
-
     public async Task UpdateCurrentPage(double offset, double viewportHeight, double viewportWidth)
     {
         ViewportWidth = viewportWidth;
         ViewportHeight = viewportHeight;
-        
+
         if (Pages.Count == 0)
         {
             return;

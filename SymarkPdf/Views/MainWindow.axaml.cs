@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using SymarkPdf.ViewModels;
 
 namespace SymarkPdf.Views;
@@ -21,6 +22,34 @@ public partial class MainWindow : Window
         if (DataContext is MainViewModel vm)
         {
             vm.DocumentOpened += OnDocumentOpened;
+        }
+    }
+
+    private void OnPageNumberChanged(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && sender is TextBox textBox)
+        {
+            if (int.TryParse(textBox.Text, out int userPageNumber))
+            {
+                if (DataContext is MainViewModel vm)
+                {
+                    double vectorY = vm.GetOffset(userPageNumber);
+                    double vectorX = ScrollViewer.Offset.X;
+
+                    ScrollViewer.Offset = new Vector(vectorX, vectorY);
+                    ScrollViewer.Focus();
+                }
+            }
+
+            textBox.Text = string.Empty;
+        }
+    }
+
+    private void OnPageNumberFocusLost(object? sender, FocusChangedEventArgs eventArgs)
+    {
+        if (sender is TextBox textBox)
+        {
+            textBox.Text = string.Empty;
         }
     }
 

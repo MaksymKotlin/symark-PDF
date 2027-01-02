@@ -22,6 +22,18 @@ public class PageLayout
         return pages.Count - 1;
     }
 
+    public static double FindOffset(int pageNumber, IReadOnlyList<double> pages, double zoom)
+    {
+        double offset = 0;
+
+        for (int i = 0; i < pageNumber - 1; i++)
+        {
+            offset = ((pages[i] + PageGap) * zoom) + offset;
+        }
+
+        return offset;
+    }
+
     public static int CalculateDpi(double zoom, double screenScaling)
     {
         const int deviceIndependentPixels = 96;
